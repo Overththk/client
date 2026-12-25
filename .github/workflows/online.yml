@@ -1,0 +1,60 @@
+name: Update online
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Query server
+        run: |
+          python3 - <<'PY'
+          import json, socket, struct, sys
+
+          def query(ip, port):
+              packet = b"SAMP" + socket.inet_aton(ip) + struct.pack("<H", port) + b"i"
+              with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                  s.settimeout(5)
+                  for _ in range(3):
+                      try:
+                          s.sendto(packet, (ip, port))
+                          data = s.recv(2048)
+                      except OSError:
+                          continue
+                      if len(data) >= 16 and data[:4] == b"SAMP":
+                          return struct.unpack_from("<H", data, 12)[0]
+              return None
+
+          with open("servers.json", encoding="utf-8-sig") as f:
+              servers = json.load(f)
+          old = json.dumps(servers)
+          failed = False
+          for server in servers:
+              online = query(server["ip"], int(server["port"]))
+              if online is None:
+                  print("no answer:", server["name"])
+                  failed = True
+              else:
+                  server["online"] = str(online)
+                  print(server["name"], online)
+          if json.dumps(servers) != old:
+              with open("servers.json", "w", encoding="utf-8") as f:
+                  json.dump(servers, f, ensure_ascii=False, indent=4)
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Save
+        if: always()
+        run: |
+          git diff --quiet servers.json && exit 0
+          git config user.name "online-bot"
+          git config user.email "online-bot@users.noreply.github.com"
+          git commit -m "online" servers.json
+          git push
