@@ -2,17 +2,17 @@
     {
         "logo": "moscow",
         "id": "1",
-        "status": "", 
-        "online": "381", 
-        "maxonline": "1300", 
-        "color": "FF0000", 
-        "x2": "false", 
-        "key": "1424", 
-        "name": "LINE RUSSIA | MOSCOW", 
-        "firstname": "LINE RUSSIA", 
-        "secondname": "", 
-        "url": "moscow.blackrussia.online", 
-        "ip": "80.242.59.112", 
+        "status": "",
+        "online": "0",
+        "maxonline": "1300",
+        "color": "FF0000",
+        "x2": "false",
+        "key": "1424",
+        "name": "LINE RUSSIA | MOSCOW",
+        "firstname": "LINE RUSSIA",
+        "secondname": "",
+        "url": "moscow.blackrussia.online",
+        "ip": "80.242.59.112",
         "port": "4225"
     }
 ]
